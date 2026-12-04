@@ -1,6 +1,12 @@
 # Release guide — Neon Blocks (Android, iOS, web)
 
-Builds run in GitHub Actions, so no Mac is needed. Steps marked **(you)** need your
+Builds run in GitHub Actions, so no Mac is needed.
+
+**Status (5 Dec 2026):** Play Console app created and default store listing saved (text, icon,
+feature graphic, 5 screenshots). Apple App ID `com.covatom.neonblocks` registered, App Store
+Connect app created (Apple ID 6843156733), and the `APPLE_TEAM_ID` variable is set.
+Remaining: the secrets in A2 and B2, then run the workflows.
+ Steps marked **(you)** need your
 own accounts, keys or payments and must be done by you; everything else is already
 set up in this repo.
 
