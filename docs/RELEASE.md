@@ -116,12 +116,20 @@ In RevenueCat create the entitlement `vip` attached to `remove_ads_forever`.
    first) and push. Rewarded ads then replace the free web boosters, and an
    interstitial can show between games. Remove Ads buyers see no interstitials.
 
-### D2. Purchases — Paddle + RevenueCat Web (you)
-1. Create a Paddle account and complete seller verification. Paddle reviews the
-   website, so the play.covatom.com terms, refund and privacy pages must be live.
-2. In RevenueCat → Web, connect Paddle Billing and create the web products with the
-   same entitlements.
-3. Send the RevenueCat Web public API key; the web purchase flow is then switched on
-   in the Shop.
+### D2. Purchases: Supporter Pack (Gumroad + BorderPay)
+One web product, **Supporter Pack** ($4.99 / Rp79.000): no web ads, boosters and revive
+without videos, Obsidian Gold + 10 tokens. Web only: it never unlocks anything in the
+store apps (Apple and Google require their own billing there).
 
-QRIS / e-wallet for Indonesian buyers is the second phase.
+- Card / PayPal (international) → Gumroad. The buyer gets a license key by email and
+  pastes it into the Shop.
+- QRIS / VA / e-wallet (Indonesia) → BorderPay. The Shop unlocks after paying and shows
+  an `NB-XXXX-XXXX-XXXX` code for other devices.
+- Both are checked by the `covatom-pay` Cloudflare Worker in [`worker/`](../worker/README.md).
+  It answers with a signed token that the game verifies offline.
+
+Setup steps are in [worker/README.md](../worker/README.md). The last step puts
+`VITE_PAY_API`, `VITE_LICENSE_PUBKEY` and `VITE_GUMROAD_URL` into `.env.web`; until
+then the web Shop keeps saying "available in the app".
+
+Optional: a Trakteer button (donations only) can go on the portal home page.

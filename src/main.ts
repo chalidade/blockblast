@@ -13,6 +13,7 @@ import { sfx } from './game/AudioSynth';
 import { GOLD_UNLOCK_SCORE, THEMES, THEME_AD_COST, type ThemeId } from './game/Themes';
 import { AdService, AdServiceImpl } from './services/AdService';
 import { WebAdService } from './services/WebAdService';
+import { WebLicense, WEB_SHOP, licenseErrorText } from './services/WebLicense';
 import { Analytics } from './services/AnalyticsService';
 import { HapticService } from './services/HapticService';
 import { NotificationService } from './services/NotificationService';
@@ -66,7 +67,7 @@ async function boot(): Promise<void> {
   bindUI();
   if (IS_WEB_PUBLIC) {
     $('btn-shop-restore').style.display = 'none';
-    $('shop-web-note').classList.remove('hidden');
+    if (!WebLicense.enabled) $('shop-web-note').classList.remove('hidden');
   }
   PlayerStore.subscribe(() => renderHUD());
   renderHUD();
@@ -104,6 +105,7 @@ async function boot(): Promise<void> {
       },
     });
     WebAdService.init();
+    if (WebLicense.enabled) void initWebLicense();
   }
   AdService.onBannerHeight(() => applyAdReserve());
 
@@ -247,6 +249,12 @@ async function useBooster(kind: BoosterKind, btn: HTMLButtonElement): Promise<vo
     renderBoosters();
     return;
   }
+  if (IS_WEB_PUBLIC && PlayerStore.state.isVipNoAds) {
+    Analytics.log('booster_used', { booster: kind, source: 'supporter' });
+    action();
+    renderBoosters();
+    return;
+  }
   if (IS_WEB_PUBLIC && !WebAdService.enabled && run.webFree[kind] > 0) {
     webFreeUse(kind);
     action();
@@ -280,7 +288,7 @@ async function revive(): Promise<void> {
 
 /** Shared rewarded-ad runner with spinner, input lock and graceful offline / no-fill fallback. */
 async function runRewarded(btn: HTMLButtonElement, placement: 'bomb' | 'rotate' | 'revive' | 'theme_unlock', title: string) {
-  if (IS_WEB_PUBLIC) return webRewarded(btn, placement);
+  if (IS_WEB_PUBLIC) return PlayerStore.state.isVipNoAds ? 'rewarded' : webRewarded(btn, placement);
   busy = true;
   engine.inputLocked = true;
   ui.setLoading(btn, true);
@@ -411,6 +419,81 @@ async function restorePurchases(): Promise<void> {
   }
 }
 
+// ------------------------------------------------- web Supporter Pack
+function activateWebLicense(token: string, code: string, source: 'launch' | 'purchase'): void {
+  const first = !PlayerStore.state.isVipNoAds;
+  PlayerStore.update({ webLicenseToken: token, webLicenseCode: code });
+  applyOwnership({ removeAds: true, starterPack: false }, source === 'launch' ? 'launch' : 'update');
+  if (first && source === 'purchase') {
+    PlayerStore.addTokens(10);
+    HapticService.success();
+    celebrate('SUPPORTER PACK ACTIVATED!');
+    Analytics.log('iap_success', { product: 'web_supporter' });
+  }
+  if (ui.isOpen('modal-shop')) renderShop();
+}
+
+async function initWebLicense(): Promise<void> {
+  const s = PlayerStore.state;
+  if (s.webLicenseToken) {
+    if (await WebLicense.verify(s.webLicenseToken)) activateWebLicense(s.webLicenseToken, s.webLicenseCode, 'launch');
+    else PlayerStore.update({ webLicenseToken: '', webLicenseCode: '', isVipNoAds: false });
+  } else if (s.isVipNoAds) {
+    PlayerStore.update({ isVipNoAds: false });
+  }
+  const ref = WebLicense.pendingReference();
+  if (!ref) return;
+  if (PlayerStore.state.isVipNoAds && PlayerStore.state.webLicenseCode) {
+    WebLicense.forgetReference();
+    return;
+  }
+  ui.toast('Checking your payment…');
+  const r = await WebLicense.waitForPayment(ref);
+  if (r.status === 'paid') {
+    WebLicense.forgetReference();
+    activateWebLicense(r.token, r.code, 'purchase');
+    openShop();
+  } else if (r.status === 'closed') {
+    WebLicense.forgetReference();
+    ui.toast('Payment was not completed.');
+  } else {
+    ui.toast('Payment not confirmed yet. It unlocks automatically once it arrives.');
+  }
+}
+
+async function startQris(btn: HTMLButtonElement): Promise<void> {
+  if (busy) return;
+  busy = true;
+  ui.setLoading(btn, true);
+  Analytics.log('iap_attempt', { product: 'web_supporter', method: 'borderpay' });
+  try {
+    const ok = await WebLicense.startQris();
+    if (!ok) ui.toast('Payment is not available right now. Try again later.');
+  } finally {
+    busy = false;
+    ui.setLoading(btn, false);
+  }
+}
+
+async function redeemLicense(key: string, btn: HTMLButtonElement, err: HTMLElement): Promise<void> {
+  if (busy) return;
+  busy = true;
+  ui.setLoading(btn, true);
+  err.classList.add('hidden');
+  try {
+    const r = await WebLicense.redeem(key);
+    if (r.ok) activateWebLicense(r.token, r.code ?? '', 'purchase');
+    else {
+      err.textContent = licenseErrorText(r.error);
+      err.classList.remove('hidden');
+      HapticService.error();
+    }
+  } finally {
+    busy = false;
+    if (btn.isConnected) ui.setLoading(btn, false);
+  }
+}
+
 function openShop(): void {
   sfx.init();
   sfx.click();
@@ -424,6 +507,21 @@ function shopPrice(id: ProductId): string {
 
 function renderShop(): void {
   const s = PlayerStore.state;
+  if (WebLicense.enabled) {
+    ui.renderWebShop(
+      { owned: s.isVipNoAds, code: s.webLicenseCode, priceUsd: WEB_SHOP.priceUsd, priceIdr: WEB_SHOP.priceIdr, hasCard: WebLicense.hasCard, tokens: s.powerupTokens },
+      {
+        onCard: () => {
+          Analytics.log('iap_attempt', { product: 'web_supporter', method: 'gumroad' });
+          WebLicense.openCardCheckout();
+          ui.toast('After paying, paste the license key from your email here.');
+        },
+        onQris: (btn) => void startQris(btn),
+        onRedeem: (key, btn, err) => void redeemLicense(key, btn, err),
+      },
+    );
+    return;
+  }
   const items: ShopItemView[] = [
     {
       id: PRODUCTS.removeAds,
@@ -611,6 +709,7 @@ function renderBoosters(): void {
   const tokens = PlayerStore.state.powerupTokens;
   const tag = (base: 'bomb' | 'rotate'): [string, boolean] => {
     if (base === 'bomb' && run.freeBombs > 0) return ['FREE', false];
+    if (IS_WEB_PUBLIC && PlayerStore.state.isVipNoAds) return ['FREE', false];
     if (IS_WEB_PUBLIC && !WebAdService.enabled && run.webFree[base] > 0) return ['FREE', false];
     if (tokens > 0) return ['1', true];
     return [IS_WEB_PUBLIC && !WebAdService.enabled ? '0' : 'AD', false];

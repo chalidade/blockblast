@@ -1,0 +1,28 @@
+# covatom-pay: web purchases for play.covatom.com (Gumroad licenses + BorderPay QRIS/e-wallet).
+# Secrets (set with `npx wrangler secret put NAME`, never here):
+#   SIGNING_KEY              private JWK from `node scripts/gen-keys.mjs`
+#   BORDERPAY_API_KEY        bp_test_… or bp_live_… (BorderPay project → API keys)
+#   BORDERPAY_WEBHOOK_TOKEN  BorderPay project → Webhook → verification token
+name = "covatom-pay"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Created by `npx wrangler kv namespace create LICENSES`; paste the id it prints.
+[[kv_namespaces]]
+binding = "LICENSES"
+id = "REPLACE_WITH_KV_ID"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }
+
+[vars]
+APP_ID = "neon-blocks"
+ALLOWED_ORIGINS = "https://play.covatom.com,https://chalidade.github.io,http://localhost:5173"
+RETURN_URL = "https://play.covatom.com/neon-blocks/"
+PRICE_IDR = "79000"
+MAX_DEVICES = "5"
+GUMROAD_PRODUCT_ID = "REPLACE_WITH_GUMROAD_PRODUCT_ID"
+GUMROAD_ALLOW_TEST = "false"

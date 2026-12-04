@@ -22,9 +22,11 @@ export interface EventMap {
   ad_unavailable: { ad_type: AdType; placement: AdPlacement };
   iap_purchase: { product_id: string; price: number; currency: string };
   iap_restore: { restored: number };
+  iap_attempt: { product: string; method: string };
+  iap_success: { product: string };
   theme_changed: { theme: string };
   theme_unlocked: { theme: string; source: string };
-  booster_used: { booster: 'bomb' | 'rotate' | 'revive'; source: 'ad' | 'token' | 'vip_free' };
+  booster_used: { booster: 'bomb' | 'rotate' | 'revive'; source: 'ad' | 'token' | 'vip_free' | 'supporter' | 'web_free' };
   daily_streak_claimed: { day: number };
 }
 

@@ -148,6 +148,9 @@ body {
   .price-btn:active:not(:disabled) { transform: scale(0.96); }
   .primary-btn { @apply w-full h-12 rounded-xl bg-amber-400 text-[15px] font-semibold text-slate-950 flex items-center justify-center transition-transform; }
   .primary-btn:active:not(:disabled) { transform: scale(0.98); }
+  .secondary-btn { @apply w-full h-12 rounded-xl bg-white/10 text-[15px] font-semibold text-white flex items-center justify-center gap-2 transition-transform; }
+  .secondary-btn:active:not(:disabled) { transform: scale(0.98); }
+  .key-input { @apply min-w-0 flex-1 h-11 rounded-xl bg-slate-900 border border-slate-700 px-3 text-[15px] text-white placeholder:text-slate-500 outline-none focus:border-amber-400/70; }
   .tile-btn { @apply flex flex-col items-center gap-1.5 rounded-2xl bg-[#111a2e] px-2 py-3 border border-transparent text-center transition-transform; }
   .tile-btn:active { transform: scale(0.97); }
   .tile-btn-accent { @apply border-amber-400/40; }
