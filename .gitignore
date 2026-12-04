@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.production
+*.keystore
+*.jks
+keystore.properties
+android/app/release
+ios/App/Pods
+.DS_Store

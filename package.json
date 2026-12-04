@@ -1,0 +1,45 @@
+{
+  "name": "neon-block-blast",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "cap:sync": "npm run build && npx cap sync",
+    "android": "npm run cap:sync && npx cap open android",
+    "ios": "npm run cap:sync && npx cap open ios",
+    "native:patch": "node scripts/patch-native.mjs",
+    "native:patch:prod": "node scripts/patch-native.mjs --env .env.production",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#070b14' --iconBackgroundColorDark '#070b14' --splashBackgroundColor '#090d16' --splashBackgroundColorDark '#090d16'",
+    "build:prod": "tsc --noEmit && vite build --mode production",
+    "build:web": "tsc --noEmit && vite build --mode web",
+    "preview:web": "npm run build:web && vite preview"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
+    "@capacitor/android": "8.3.7",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/core": "8.3.7",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/ios": "8.3.7",
+    "@capacitor/local-notifications": "8.3.1",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "@fontsource/fredoka": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@revenuecat/purchases-capacitor": "15.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.3.7",
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.4"
+  }
+}
