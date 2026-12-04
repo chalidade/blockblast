@@ -186,9 +186,9 @@ export class OverlayManager {
     $('go-score').textContent = v.score.toLocaleString();
     $('go-best').textContent = v.best.toLocaleString();
     $('go-combo').textContent = `×${v.maxCombo}`;
-    $('go-title').textContent = v.goal.isNewBest ? 'NEW BEST! 🏆' : 'BOARD FULL!';
+    $('go-title').textContent = v.goal.isNewBest ? 'New best score' : 'Game over';
     $('go-goal').textContent = v.goal.headline;
-    $('go-goal').className = `font-display text-sm font-bold mb-1.5 ${v.goal.isNewBest ? 'text-emerald-300' : 'text-amber-300'}`;
+    $('go-goal').className = `text-sm font-semibold ${v.goal.isNewBest ? 'text-emerald-300' : 'text-white'}`;
     $('go-goal-sub').textContent = v.goal.sub;
     const bar = $('go-goal-bar');
     bar.style.width = '0%';

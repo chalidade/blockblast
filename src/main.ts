@@ -559,6 +559,7 @@ function renderHUD(): void {
   $('hud-best').textContent = Math.max(s.highScore, engine?.score ?? 0).toLocaleString();
   $('hud-tokens').textContent = String(s.powerupTokens);
   $('set-shop-val').textContent = s.isVipNoAds ? 'VIP ✓' : '›';
+  $('go-shop-sub').textContent = s.isVipNoAds ? 'Tokens & packs' : 'Remove ads';
   renderBoosters();
 }
 
@@ -624,6 +625,7 @@ function bindUI(): void {
     ui.close('modal-settings');
     openShop();
   });
+  on('btn-shop', openShop);
   on('btn-tokens', openShop);
   on('btn-shop-restore', () => void restorePurchases());
   on('btn-streak-claim', claimStreak);

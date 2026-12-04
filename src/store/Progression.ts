@@ -57,7 +57,7 @@ export function computeGoalProgress(score: number, bestBeforeRun: number): GoalP
   if (bestBeforeRun > 0 && score > bestBeforeRun) {
     const m = nextMilestone(score);
     return {
-      headline: 'NEW PERSONAL BEST!',
+      headline: 'New personal best!',
       sub: `Next milestone: ${m.toLocaleString()} (${(m - score).toLocaleString()} pts to go)`,
       pct: Math.min(1, score / m),
       isNewBest: true,

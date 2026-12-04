@@ -148,6 +148,10 @@ body {
   .price-btn:active:not(:disabled) { transform: scale(0.96); }
   .primary-btn { @apply w-full h-12 rounded-xl bg-amber-400 text-[15px] font-semibold text-slate-950 flex items-center justify-center transition-transform; }
   .primary-btn:active:not(:disabled) { transform: scale(0.98); }
+  .tile-btn { @apply flex flex-col items-center gap-1.5 rounded-2xl bg-[#111a2e] px-2 py-3 border border-transparent text-center transition-transform; }
+  .tile-btn:active { transform: scale(0.97); }
+  .tile-btn-accent { @apply border-amber-400/40; }
+  .tile-icon { @apply w-9 h-9 shrink-0 rounded-xl bg-slate-800/80 flex items-center justify-center; }
   .modal-close { @apply w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center; }
 
   .stat-label { @apply text-[10px] uppercase text-slate-400 font-bold; }

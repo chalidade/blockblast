@@ -17,18 +17,24 @@
   <body class="flex flex-col items-center justify-between">
     <!-- ================= TOP HUD (one row) ================= -->
     <header id="hud" class="w-full max-w-lg shrink-0 z-10">
-      <div class="grid grid-cols-[1fr_auto_1fr] items-center px-4 pt-2 pb-2">
-        <div class="flex items-center gap-1.5 text-amber-300" aria-label="Best score">
-          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l1.5-10-5.5 4L12 5 7 12 1.5 8z"/></svg>
-          <span id="hud-best" class="font-display text-sm font-bold">0</span>
+      <div class="grid grid-cols-[1fr_auto_1fr] items-center px-3 pt-2 pb-2">
+        <div class="flex items-center gap-2">
+          <button id="btn-settings" aria-label="Settings" class="btn-juice w-11 h-11 shrink-0 rounded-full bg-[#111a2e] flex items-center justify-center text-slate-400">
+            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="flex items-center gap-1 text-amber-300" aria-label="Best score">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 18h18l1.5-10-5.5 4L12 5 7 12 1.5 8z"/></svg>
+            <span id="hud-best" class="font-display text-sm font-bold">0</span>
+          </div>
         </div>
-        <div class="text-center">
+        <div class="text-center px-2">
           <div id="hud-score" class="font-display text-[44px] font-bold leading-none text-white">0</div>
           <div id="hud-combo" class="font-display text-[13px] font-bold text-amber-300 mt-0.5 h-4 whitespace-nowrap"></div>
         </div>
         <div class="flex justify-end">
-          <button id="btn-settings" aria-label="Settings" class="btn-juice w-11 h-11 rounded-full bg-[#111a2e] flex items-center justify-center text-slate-400">
-            <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>
+          <button id="btn-shop" class="btn-juice h-11 pl-3 pr-4 rounded-full bg-amber-400 text-slate-950 flex items-center gap-1.5 text-sm font-semibold shadow-[0_0_0_4px_rgba(251,191,36,0.12)]">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+            <span>Shop</span>
           </button>
         </div>
       </div>
@@ -72,31 +78,42 @@
 
     <!-- Game over -->
     <div id="modal-gameover" class="modal hidden">
-      <div class="modal-card max-w-sm text-center">
-        <div class="inline-block px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-400 font-display text-xs font-bold tracking-wider mb-2">NO MOVES LEFT</div>
-        <h2 id="go-title" class="font-display text-3xl font-bold text-white mb-4">BOARD FULL!</h2>
-        <div class="grid grid-cols-3 gap-2 bg-slate-950/85 p-3.5 rounded-2xl border border-slate-800 mb-3">
-          <div><div class="stat-label">Score</div><div id="go-score" class="font-display text-xl font-bold text-white">0</div></div>
-          <div><div class="stat-label">Best</div><div id="go-best" class="font-display text-xl font-bold text-amber-300">0</div></div>
-          <div><div class="stat-label">Max Combo</div><div id="go-combo" class="font-display text-xl font-bold text-cyan-400">×1</div></div>
+      <div class="modal-card max-w-sm !p-6">
+        <p class="text-center text-sm font-medium text-slate-400">No moves left</p>
+        <h2 id="go-title" class="sr-only">Game over</h2>
+        <div id="go-score" class="mt-1 text-center font-display text-6xl font-bold leading-none text-white">0</div>
+        <div class="mt-3 flex items-center justify-center gap-4 text-sm text-slate-400">
+          <span>Best <span id="go-best" class="font-semibold text-slate-200">0</span></span>
+          <span class="h-3 w-px bg-slate-700" aria-hidden="true"></span>
+          <span>Max combo <span id="go-combo" class="font-semibold text-slate-200">×1</span></span>
         </div>
-        <div class="mb-4 text-left">
-          <div id="go-goal" class="font-display text-sm font-bold text-amber-300 mb-1.5">—</div>
-          <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700">
-            <div id="go-goal-bar" class="h-full bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-amber-300 rounded-full transition-all duration-700" style="width: 0%"></div>
+
+        <div class="mt-5 rounded-2xl bg-[#111a2e] p-3.5">
+          <div id="go-goal" class="text-sm font-semibold text-white">—</div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+            <div id="go-goal-bar" class="h-full w-0 rounded-full bg-amber-400 transition-[width] duration-700"></div>
           </div>
-          <div id="go-goal-sub" class="text-[11px] text-slate-400 mt-1">—</div>
+          <div id="go-goal-sub" class="mt-1.5 text-xs text-slate-400">—</div>
         </div>
-        <div class="flex flex-col gap-2.5">
-          <button id="btn-ad-revive" class="btn-juice glow-gold w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 font-display text-sm sm:text-base font-bold text-slate-950 flex items-center justify-center gap-2 shadow-lg">
-            <span id="tag-revive" class="px-1.5 py-0.5 rounded bg-slate-950 text-amber-400 text-xs">AD</span>
-            <span>REVIVE (CLEAR CENTER 4×4)</span>
+
+        <div class="mt-5 flex flex-col gap-2.5">
+          <button id="btn-ad-revive" class="primary-btn gap-2">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <span>Revive</span>
+            <span id="tag-revive" class="rounded-md bg-slate-950/15 px-1.5 py-0.5 text-xs font-semibold">AD</span>
           </button>
-          <button id="btn-play-again" class="btn-juice w-full py-3.5 rounded-2xl bg-slate-800 border border-slate-600 font-display text-base font-bold text-white">PLAY AGAIN</button>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-go-themes" class="btn-juice py-2.5 rounded-xl bg-slate-900 border border-slate-700 font-display text-xs font-bold text-slate-200">🎨 THEMES</button>
-            <button id="btn-go-shop" class="btn-juice py-2.5 rounded-xl bg-slate-900 border border-amber-500/40 font-display text-xs font-bold text-amber-300">🛒 SHOP</button>
-          </div>
+          <button id="btn-play-again" class="w-full h-12 rounded-xl bg-white/10 text-[15px] font-semibold text-white transition-transform active:scale-[0.98]">Play again</button>
+        </div>
+
+        <div class="mt-5 grid grid-cols-2 gap-2.5 border-t border-slate-800 pt-5">
+          <button id="btn-go-themes" class="tile-btn">
+            <span class="tile-icon text-slate-300"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+            <span><span class="block text-sm font-semibold text-white">Themes</span><span class="block whitespace-nowrap text-xs text-slate-400">4 board styles</span></span>
+          </button>
+          <button id="btn-go-shop" class="tile-btn tile-btn-accent">
+            <span class="tile-icon bg-amber-400/15 text-amber-400"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span>
+            <span><span class="block text-sm font-semibold text-white">Shop</span><span id="go-shop-sub" class="block whitespace-nowrap text-xs text-amber-300/90">Remove ads</span></span>
+          </button>
         </div>
       </div>
     </div>
