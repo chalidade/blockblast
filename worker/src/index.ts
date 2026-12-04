@@ -145,7 +145,7 @@ async function bp<T>(env: Env, path: string, init?: RequestInit): Promise<{ stat
   const res = await fetch(`${BORDERPAY_API}${path}`, {
     ...init,
     headers: { authorization: `Bearer ${env.BORDERPAY_API_KEY ?? ''}`, accept: 'application/json', 'content-type': 'application/json' },
-    redirect: 'error',
+    redirect: 'manual', // Workers support only follow|manual; a 3xx is treated as an error below
     signal: AbortSignal.timeout(15_000),
   });
   const data = (await res.json().catch(() => null)) as T | null;
