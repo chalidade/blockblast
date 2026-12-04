@@ -7,6 +7,7 @@ name = "covatom-pay"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
+preview_urls = false
 account_id = "e4845ae23af74b101d574db4092f093d"
 
 # Created by `npx wrangler kv namespace create LICENSES`; paste the id it prints.
