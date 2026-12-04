@@ -7,11 +7,12 @@ name = "covatom-pay"
 main = "src/index.ts"
 compatibility_date = "2026-11-01"
 workers_dev = true
+account_id = "e4845ae23af74b101d574db4092f093d"
 
 # Created by `npx wrangler kv namespace create LICENSES`; paste the id it prints.
 [[kv_namespaces]]
 binding = "LICENSES"
-id = "REPLACE_WITH_KV_ID"
+id = "08d02d3cea084237a8f3bf517857ed17"
 
 [[ratelimits]]
 name = "LIMITER"
@@ -24,5 +25,5 @@ ALLOWED_ORIGINS = "https://play.covatom.com,https://chalidade.github.io,http://l
 RETURN_URL = "https://play.covatom.com/neon-blocks/"
 PRICE_IDR = "79000"
 MAX_DEVICES = "5"
-GUMROAD_PRODUCT_ID = "REPLACE_WITH_GUMROAD_PRODUCT_ID"
+GUMROAD_PRODUCT_ID = "sfK8S8ZdH-F851HNY_OkDQ=="
 GUMROAD_ALLOW_TEST = "false"
