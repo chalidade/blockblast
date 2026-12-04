@@ -100,6 +100,11 @@ body {
   animation: spin 0.7s linear infinite;
 }
 
+@keyframes sheetUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
 @keyframes popIn {
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
@@ -127,6 +132,22 @@ body {
     touch-action: pan-y;
   }
   .modal-card * { touch-action: manipulation; }
+  .modal-sheet { @apply items-end p-0; padding-top: 0; padding-bottom: 0; }
+  .sheet {
+    @apply w-full max-w-lg bg-[#0d1424] border-t border-slate-800 rounded-t-[28px] px-5 pt-3 max-h-[90%] overflow-y-auto;
+    padding-bottom: calc(var(--sab) + 16px);
+    animation: sheetUp 0.22s ease-out;
+    touch-action: pan-y;
+  }
+  .sheet * { touch-action: manipulation; }
+  .icon-btn { @apply w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-slate-400 transition-colors; }
+  .icon-btn:active { @apply bg-slate-800; }
+  .shop-row { @apply flex items-center gap-3 rounded-2xl bg-[#111a2e] p-3.5; }
+  .shop-icon { @apply w-11 h-11 shrink-0 rounded-xl bg-slate-800/80 flex items-center justify-center; }
+  .price-btn { @apply whitespace-nowrap shrink-0 h-11 min-w-[84px] px-4 rounded-xl bg-white/10 text-sm font-semibold text-white flex items-center justify-center transition-transform; }
+  .price-btn:active:not(:disabled) { transform: scale(0.96); }
+  .primary-btn { @apply w-full h-12 rounded-xl bg-amber-400 text-[15px] font-semibold text-slate-950 flex items-center justify-center transition-transform; }
+  .primary-btn:active:not(:disabled) { transform: scale(0.98); }
   .modal-close { @apply w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center; }
 
   .stat-label { @apply text-[10px] uppercase text-slate-400 font-bold; }

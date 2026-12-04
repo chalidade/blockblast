@@ -102,14 +102,19 @@
     </div>
 
     <!-- Shop -->
-    <div id="modal-shop" class="modal hidden">
-      <div class="modal-card max-w-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-display text-2xl font-bold text-white">Shop</h2>
-          <button class="modal-close" data-close="modal-shop" aria-label="Close">✕</button>
+    <div id="modal-shop" class="modal modal-sheet hidden">
+      <div class="sheet" role="dialog" aria-labelledby="shop-title">
+        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-slate-700" aria-hidden="true"></div>
+        <div class="flex items-center justify-between">
+          <h2 id="shop-title" class="text-xl font-bold text-white">Shop</h2>
+          <button class="icon-btn" data-close="modal-shop" aria-label="Close shop">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
         </div>
-        <div id="shop-list" class="flex flex-col gap-2.5"></div>
-        <button id="btn-shop-restore" class="w-full mt-3 py-2 text-xs font-bold text-slate-400 underline underline-offset-2">Restore Purchases</button>
+        <p class="mt-1 text-sm text-slate-400">You have <span id="shop-tokens" class="font-semibold text-slate-200">0 tokens</span></p>
+        <p id="shop-web-note" class="hidden mt-4 rounded-xl bg-slate-800/60 px-3.5 py-2.5 text-[13px] leading-snug text-slate-300">Purchases are available in the Android &amp; iOS app.</p>
+        <div id="shop-list" class="mt-5 flex flex-col gap-3"></div>
+        <button id="btn-shop-restore" class="mt-4 w-full h-11 text-sm font-medium text-slate-400">Restore purchases</button>
       </div>
     </div>
 

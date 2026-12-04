@@ -18,17 +18,35 @@ const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
 /** Modals that must not close on backdrop tap / back button. */
 const STICKY: ModalId[] = ['modal-gameover', 'modal-ad-sim'];
 
+export type ShopIcon = 'crown' | 'gift' | 'coins';
+
 export interface ShopItemView {
   id: string;
   title: string;
   desc: string;
-  icon: string;
+  icon: ShopIcon;
   price: string;
   owned: boolean;
   hidden?: boolean;
-  accent: 'amber' | 'fuchsia' | 'cyan';
-  badge?: string;
+  /** Shown as the large card with a full-width button. */
+  featured?: boolean;
+  perks?: string[];
+  /** Small muted note under the title, e.g. "One-time offer". */
+  note?: string;
 }
+
+const SHOP_ICONS: Record<ShopIcon, string> = {
+  crown: '<path d="M3 18h18M4 15l-1-8 5 4 4-6 4 6 5-4-1 8z"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3-5-1s3 1 5 1zm0 0c1.5-3 5-3 5-1s-3 1-5 1z"/>',
+  coins: '<circle cx="9" cy="9" r="6"/><path d="M15.5 9.2A6 6 0 1 1 9.2 15.5"/>',
+};
+
+const svgIcon = (name: ShopIcon, cls: string) =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHOP_ICONS[name]}</svg>`;
+
+const CHECK = '<svg class="w-4 h-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 export interface ThemeView {
   id: ThemeId;
@@ -46,12 +64,6 @@ export interface GameOverView {
   reviveLabel: string;
   goal: GoalProgress;
 }
-
-const ACCENTS = {
-  amber: { card: 'bg-amber-500/10 border-amber-400/50', btn: 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950' },
-  fuchsia: { card: 'bg-fuchsia-500/10 border-fuchsia-400/50', btn: 'bg-gradient-to-r from-fuchsia-500 to-pink-500 text-white' },
-  cyan: { card: 'bg-cyan-500/10 border-cyan-400/40', btn: 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white' },
-};
 
 export class OverlayManager {
   private stack: ModalId[] = [];
@@ -188,29 +200,46 @@ export class OverlayManager {
   }
 
   // ------------------------------------------------------------- shop
-  renderShop(items: ShopItemView[], onBuy: (id: string, btn: HTMLButtonElement) => void): void {
+  renderShop(items: ShopItemView[], tokens: number, onBuy: (id: string, btn: HTMLButtonElement) => void): void {
+    $('shop-tokens').textContent = `${tokens} token${tokens === 1 ? '' : 's'}`;
     const list = $('shop-list');
     list.innerHTML = '';
     for (const it of items) {
       if (it.hidden) continue;
-      const a = ACCENTS[it.accent];
       const card = document.createElement('div');
-      card.className = `shop-card ${a.card}`;
-      card.innerHTML = `
-        <div class="text-3xl shrink-0">${it.icon}</div>
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-1.5">
-            <div class="font-display text-base font-bold text-white">${it.title}</div>
-            ${it.badge ? `<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[9px] font-bold">${it.badge}</span>` : ''}
-          </div>
-          <div class="text-[11px] leading-snug text-slate-300">${it.desc}</div>
-        </div>`;
       const btn = document.createElement('button');
-      btn.className = `buy-btn btn-juice ${it.owned ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/50' : a.btn}`;
-      btn.innerHTML = it.owned ? 'OWNED ✓' : `<span id="tag-buy-${it.id}">${it.price}</span>`;
       btn.disabled = it.owned;
       btn.addEventListener('click', () => onBuy(it.id, btn));
-      card.appendChild(btn);
+
+      if (it.featured && !it.owned) {
+        card.className = 'rounded-2xl bg-[#111a2e] border border-amber-400/30 p-4';
+        card.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="shop-icon bg-amber-400/15 text-amber-400">${svgIcon(it.icon, 'w-6 h-6')}</div>
+            <div class="min-w-0">
+              <div class="text-base font-semibold text-white">${esc(it.title)}</div>
+              <div class="text-sm text-slate-400">${esc(it.desc)}</div>
+            </div>
+          </div>
+          <ul class="mt-3 flex flex-col gap-2">${(it.perks ?? [])
+            .map((p) => `<li class="flex items-center gap-2 text-sm text-slate-300">${CHECK}<span>${esc(p)}</span></li>`)
+            .join('')}</ul>`;
+        btn.className = 'primary-btn mt-4';
+        btn.textContent = it.price;
+        card.appendChild(btn);
+      } else {
+        card.className = 'shop-row';
+        card.innerHTML = `
+          <div class="shop-icon text-slate-300">${svgIcon(it.icon, 'w-6 h-6')}</div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[15px] font-semibold text-white">${esc(it.title)}</div>
+            <div class="text-[13px] leading-snug text-slate-400">${esc(it.desc)}</div>
+            ${it.note ? `<div class="mt-0.5 text-xs font-medium text-amber-300/90">${esc(it.note)}</div>` : ''}
+          </div>`;
+        btn.className = it.owned ? 'price-btn bg-transparent text-slate-400' : 'price-btn';
+        btn.textContent = it.owned ? 'Owned' : it.price;
+        card.appendChild(btn);
+      }
       list.appendChild(card);
     }
   }

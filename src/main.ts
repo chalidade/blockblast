@@ -63,7 +63,10 @@ async function boot(): Promise<void> {
   ui.onVisibilityChange((open) => (engine.inputLocked = open || busy));
 
   bindUI();
-  if (IS_WEB_PUBLIC) $('btn-shop-restore').style.display = 'none';
+  if (IS_WEB_PUBLIC) {
+    $('btn-shop-restore').style.display = 'none';
+    $('shop-web-note').classList.remove('hidden');
+  }
   PlayerStore.subscribe(() => renderHUD());
   renderHUD();
 
@@ -374,44 +377,42 @@ function openShop(): void {
 }
 
 function shopPrice(id: ProductId): string {
-  return IS_WEB_PUBLIC ? 'IN APP' : PurchaseService.priceLabel(id);
+  return PurchaseService.priceLabel(id);
 }
 
 function renderShop(): void {
   const s = PlayerStore.state;
   const items: ShopItemView[] = [
     {
+      id: PRODUCTS.removeAds,
+      icon: 'crown',
+      title: 'Remove Ads',
+      desc: s.isVipNoAds ? 'Ads are off on this device' : 'One payment, yours forever',
+      perks: ['No banner or full-screen ads', 'A free 3×3 bomb every run', 'Unlocks the Obsidian Gold theme'],
+      price: shopPrice(PRODUCTS.removeAds),
+      owned: s.isVipNoAds,
+      featured: true,
+    },
+    {
       id: PRODUCTS.starterPack,
-      icon: '🎁',
+      icon: 'gift',
       title: 'Starter Pack',
-      desc: 'Unlock all 4 board themes instantly + 10 power-up tokens.',
+      desc: 'All 4 themes + 10 tokens',
+      note: 'One-time offer',
       price: shopPrice(PRODUCTS.starterPack),
       owned: s.starterPackOwned,
       hidden: s.starterPackOwned,
-      accent: 'fuchsia',
-      badge: 'ONE-TIME',
-    },
-    {
-      id: PRODUCTS.removeAds,
-      icon: '👑',
-      title: 'Remove Ads Forever',
-      desc: 'No banners or interstitials + a FREE 3×3 bomb every run.',
-      price: shopPrice(PRODUCTS.removeAds),
-      owned: s.isVipNoAds,
-      accent: 'amber',
-      badge: s.isVipNoAds ? undefined : 'BEST VALUE',
     },
     {
       id: PRODUCTS.powerups10,
-      icon: '🪙',
-      title: '10 Power-up Tokens',
-      desc: `Use a bomb or rotate instantly — no video. You have ${s.powerupTokens}.`,
+      icon: 'coins',
+      title: '10 Tokens',
+      desc: 'Use a bomb or rotate without a video',
       price: shopPrice(PRODUCTS.powerups10),
       owned: false,
-      accent: 'cyan',
     },
   ];
-  ui.renderShop(items, (id, btn) => void buy(id as ProductId, btn));
+  ui.renderShop(items, s.powerupTokens, (id, btn) => void buy(id as ProductId, btn));
 }
 
 // ============================================================== THEMES
@@ -601,7 +602,6 @@ function applyAdReserve(): void {
 function celebrate(text: string): void {
   sfx.reward();
   HapticService.success();
-  engine.floatText(text, '#fde047', 17);
   ui.toast(text);
 }
 

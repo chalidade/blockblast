@@ -157,16 +157,20 @@ export class Engine {
     this.canvas.style.height = `${this.height}px`;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
-    // Edge-to-edge board: only a 3px gutter, capped so the dock keeps ~30% of the height.
+    // Edge-to-edge board (3px gutter). The board and dock form one group that is
+    // centred vertically, so tall phones get balanced space instead of a gap at the bottom.
     const gutter = 3;
-    const cellSize = Math.floor(Math.min((this.width - gutter * 2) / 8, (this.height * 0.66) / 8));
+    const minDock = 132;
+    const gap = 10;
+    const cellSize = Math.floor(Math.min((this.width - gutter * 2) / 8, (this.height - minDock - gap - 8) / 8));
     const boardSize = cellSize * 8;
+    const dockH = Math.min(this.height - boardSize - gap - 8, Math.max(minDock, Math.round(cellSize * 3.4)));
+    const groupH = boardSize + gap + dockH;
     const boardX = Math.floor((this.width - boardSize) / 2);
-    const boardY = 4;
+    const boardY = Math.max(4, Math.floor((this.height - groupH) * 0.42));
     this.boardRect = { x: boardX, y: boardY, size: boardSize, cellSize };
 
-    const dockY = boardY + boardSize + 8;
-    const dockH = Math.max(96, this.height - dockY - 4);
+    const dockY = boardY + boardSize + gap;
     this.dockRect = { x: boardX, y: dockY, w: boardSize, h: dockH, slotW: boardSize / 3 };
 
     for (let i = 0; i < 3; i++) {
@@ -185,9 +189,9 @@ export class Engine {
   /** Dock pieces shrink so even a 5-long bar fits inside its slot. */
   private dockScaleFor(shape: number[][]): number {
     const longest = Math.max(shape.length, shape[0].length);
-    const maxByWidth = (this.dockRect.slotW * 0.86) / (longest * this.boardRect.cellSize);
-    const maxByHeight = (this.dockRect.h * 0.8) / (longest * this.boardRect.cellSize);
-    return Math.min(0.66, maxByWidth, maxByHeight);
+    const maxByWidth = (this.dockRect.slotW * 0.9) / (longest * this.boardRect.cellSize);
+    const maxByHeight = (this.dockRect.h * 0.84) / (longest * this.boardRect.cellSize);
+    return Math.min(0.72, maxByWidth, maxByHeight);
   }
 
   // -------------------------------------------------------------- lifecycle
