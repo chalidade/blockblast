@@ -66,7 +66,7 @@ reference for manual edits and for reviewing what the script changed.
 <string>ca-app-pub-3940256099942544~1458002511</string>
 
 <key>NSUserTrackingUsageDescription</key>
-<string>Your data will be used to show you more relevant ads and keep Neon Block Blast free to play.</string>
+<string>Your data will be used to show you more relevant ads and keep Neon Blocks free to play.</string>
 
 <key>UISupportedInterfaceOrientations</key>
 <array>

@@ -1,6 +1,6 @@
-# Neon Block Blast — Vite + TypeScript + Capacitor 8
+# Neon Blocks: Combo Puzzle — Vite + TypeScript + Capacitor 8
 
-**Main di browser:** https://chalidade.github.io/blockblast/ · Android (AAB) · iOS (IPA) — satu kode untuk ketiganya.
+**Main di browser:** https://play.covatom.com/neon-blocks/ · Android (AAB) · iOS (IPA) — satu kode untuk ketiganya.
 
 Game puzzle block 8×8 (hybrid-casual) siap rilis ke **Google Play (AAB)** dan **App Store (IPA)**.
 Monetisasi: AdMob (banner adaptif, interstitial anti-churn, rewarded) + RevenueCat IAP.
@@ -75,7 +75,7 @@ Perbedaan versi web dibanding aplikasi:
 
 ## 2. Ganti App ID (WAJIB sebelum `cap add`)
 
-Edit `capacitor.config.ts` → `appId: 'com.namastudio.neonblockblast'`.
+App ID sudah diset ke `com.covatom.neonblocks` di `capacitor.config.ts`.
 ID ini menjadi **package name Play Store dan Bundle ID iOS secara permanen**, dan tidak bisa diubah setelah rilis.
 
 ## 3. Buat proyek native

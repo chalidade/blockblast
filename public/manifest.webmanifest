@@ -1,6 +1,6 @@
 {
-  "name": "Neon Block Blast",
-  "short_name": "Block Blast",
+  "name": "Neon Blocks: Combo Puzzle",
+  "short_name": "Neon Blocks",
   "description": "8×8 block puzzle with combo streaks.",
   "start_url": "./",
   "scope": "./",

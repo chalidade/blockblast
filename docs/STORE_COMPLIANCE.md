@@ -51,7 +51,7 @@
 **In-App Purchases**: buat ketiga produk, isi review screenshot (tangkapan layar Shop) dan deskripsi, lalu **submit IAP bersamaan dengan build pertama**.
 
 **Catatan untuk reviewer (App Review Information → Notes)**:
-> Neon Block Blast is an offline block puzzle. Ads are served by Google AdMob after UMP consent and ATT. Rewarded videos are optional and grant boosters (bomb/rotate/revive). "Remove Ads Forever" removes banner and interstitial ads; rewarded videos remain optional. Restore Purchases is available in Shop and Settings. No account or login is required.
+> Neon Blocks is an offline block puzzle. Ads are served by Google AdMob after UMP consent and ATT. Rewarded videos are optional and grant boosters (bomb/rotate/revive). "Remove Ads Forever" removes banner and interstitial ads; rewarded videos remain optional. Restore Purchases is available in Shop and Settings. No account or login is required.
 
 **Age rating**: 4+. Isi "Simulated Gambling" dengan **None**; game ini tidak memiliki loot box.
 

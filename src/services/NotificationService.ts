@@ -54,7 +54,7 @@ class NotificationServiceImpl {
         notifications: [
           {
             id: REMINDER_ID,
-            title: 'Neon Block Blast',
+            title: 'Neon Blocks',
             body: `Your daily Neon Board is ready! Can you beat your ${best} record?`,
             schedule: { at: new Date(Date.now() + 24 * 60 * 60 * 1000), allowWhileIdle: false },
             channelId: CHANNEL_ID,

@@ -11,7 +11,8 @@ import { AD_CONFIG, IS_NATIVE, IS_WEB_PUBLIC, PLATFORM, PRIVACY_POLICY_URL, PROD
 import { Engine, type RunStats } from './game/Engine';
 import { sfx } from './game/AudioSynth';
 import { GOLD_UNLOCK_SCORE, THEMES, THEME_AD_COST, type ThemeId } from './game/Themes';
-import { AdService } from './services/AdService';
+import { AdService, AdServiceImpl } from './services/AdService';
+import { WebAdService } from './services/WebAdService';
 import { Analytics } from './services/AnalyticsService';
 import { HapticService } from './services/HapticService';
 import { NotificationService } from './services/NotificationService';
@@ -91,6 +92,19 @@ async function boot(): Promise<void> {
     }
   });
   AdService.setWebSimulator((title) => ui.simulateRewarded(title));
+  if (IS_WEB_PUBLIC) {
+    WebAdService.setHooks({
+      pause: () => {
+        engine.pause();
+        sfx.suspend();
+      },
+      resume: () => {
+        sfx.resume();
+        engine.resume();
+      },
+    });
+    WebAdService.init();
+  }
   AdService.onBannerHeight(() => applyAdReserve());
 
   void PurchaseService.init();
@@ -166,7 +180,7 @@ function onBoardFull(stats: RunStats): void {
       best,
       maxCombo: stats.maxCombo,
       canRevive: !engine.reviveUsed,
-      reviveLabel: IS_WEB_PUBLIC ? 'FREE' : 'AD',
+      reviveLabel: IS_WEB_PUBLIC && !WebAdService.enabled ? 'FREE' : 'AD',
       goal: computeGoalProgress(stats.score, run.bestAtStart),
     });
   }, 520);
@@ -196,7 +210,13 @@ async function playAgain(): Promise<void> {
 
   busy = true;
   try {
-    await AdService.maybeShowInterstitial(s.isVipNoAds, s.gamesPlayedCount);
+    if (IS_WEB_PUBLIC) {
+      if (WebAdService.enabled && AdServiceImpl.shouldShowInterstitial(s.isVipNoAds, s.gamesPlayedCount, Infinity)) {
+        await WebAdService.interstitial('game_over');
+      }
+    } else {
+      await AdService.maybeShowInterstitial(s.isVipNoAds, s.gamesPlayedCount);
+    }
   } finally {
     busy = false;
   }
@@ -227,7 +247,7 @@ async function useBooster(kind: BoosterKind, btn: HTMLButtonElement): Promise<vo
     renderBoosters();
     return;
   }
-  if (IS_WEB_PUBLIC && run.webFree[kind] > 0) {
+  if (IS_WEB_PUBLIC && !WebAdService.enabled && run.webFree[kind] > 0) {
     webFreeUse(kind);
     action();
     return;
@@ -260,7 +280,7 @@ async function revive(): Promise<void> {
 
 /** Shared rewarded-ad runner with spinner, input lock and graceful offline / no-fill fallback. */
 async function runRewarded(btn: HTMLButtonElement, placement: 'bomb' | 'rotate' | 'revive' | 'theme_unlock', title: string) {
-  if (IS_WEB_PUBLIC) return webFreeUse(placement);
+  if (IS_WEB_PUBLIC) return webRewarded(btn, placement);
   busy = true;
   engine.inputLocked = true;
   ui.setLoading(btn, true);
@@ -276,6 +296,28 @@ async function runRewarded(btn: HTMLButtonElement, placement: 'bomb' | 'rotate' 
       ui.toast('Watch the full video to get the reward.');
     }
     return result;
+  } finally {
+    ui.setLoading(btn, false);
+    busy = false;
+    engine.inputLocked = ui.anyOpen;
+    renderBoosters();
+  }
+}
+
+/** Web build: AdSense rewarded ad when available, otherwise the limited free use. */
+async function webRewarded(btn: HTMLButtonElement, placement: 'bomb' | 'rotate' | 'revive' | 'theme_unlock') {
+  if (!WebAdService.enabled) return webFreeUse(placement);
+  busy = true;
+  engine.inputLocked = true;
+  ui.setLoading(btn, true);
+  try {
+    const r = await WebAdService.rewarded(placement);
+    if (r === 'rewarded') return 'rewarded';
+    if (r === 'skipped') {
+      ui.toast('Watch the full video to get the reward.');
+      return 'skipped';
+    }
+    return webFreeUse(placement);
   } finally {
     ui.setLoading(btn, false);
     busy = false;
@@ -569,9 +611,9 @@ function renderBoosters(): void {
   const tokens = PlayerStore.state.powerupTokens;
   const tag = (base: 'bomb' | 'rotate'): [string, boolean] => {
     if (base === 'bomb' && run.freeBombs > 0) return ['FREE', false];
-    if (IS_WEB_PUBLIC && run.webFree[base] > 0) return ['FREE', false];
+    if (IS_WEB_PUBLIC && !WebAdService.enabled && run.webFree[base] > 0) return ['FREE', false];
     if (tokens > 0) return ['1', true];
-    return [IS_WEB_PUBLIC ? '0' : 'AD', false];
+    return [IS_WEB_PUBLIC && !WebAdService.enabled ? '0' : 'AD', false];
   };
   const setTag = (id: string, [text, isToken]: [string, boolean]) => {
     const el = $(id);

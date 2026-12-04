@@ -48,7 +48,7 @@ const SKADNETWORK_IDS = [
 ].map((id) => `${id}.skadnetwork`);
 
 const ATT_TEXT =
-  'Your data will be used to show you more relevant ads and keep Neon Block Blast free to play.';
+  'Your data will be used to show you more relevant ads and keep Neon Blocks free to play.';
 
 let changed = 0;
 const log = (msg) => console.log(`  ✓ ${msg}`);

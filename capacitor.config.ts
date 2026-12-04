@@ -6,8 +6,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
  * name and App Store bundle ID and can never be changed after publishing.
  */
 const config: CapacitorConfig = {
-  appId: 'com.yourstudio.neonblockblast',
-  appName: 'Neon Block Blast',
+  appId: 'com.covatom.neonblocks',
+  appName: 'Neon Blocks',
   webDir: 'dist',
   backgroundColor: '#090d16',
   android: {
