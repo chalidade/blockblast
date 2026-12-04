@@ -13,7 +13,7 @@ Repository settings live at **GitHub → blockblast → Settings → Secrets and
 ## A. Google Play
 
 ### A1. App in Play Console
-Create the app "Neon Blocks: Combo Puzzle" (Game, Free). Package name is set by the
+Create the app "Neon Blocks: Block Puzzle Game" (Game, Free). Package name is set by the
 first upload: `com.covatom.neonblocks`.
 
 ### A2. Upload key (you, once)
@@ -69,7 +69,7 @@ Add **secrets**: `APPSTORE_API_KEY_ID` (Key ID), `APPSTORE_ISSUER_ID` (Issuer ID
 ### B3. App record
 Certificates, Identifiers & Profiles → Identifiers → App ID `com.covatom.neonblocks`
 with the **In-App Purchase** capability. Then App Store Connect → Apps → **New App**:
-iOS, name "Neon Blocks: Combo Puzzle", bundle ID `com.covatom.neonblocks`,
+iOS, name "Neon Blocks: Block Puzzle Game", bundle ID `com.covatom.neonblocks`,
 SKU `neonblocks`.
 
 ### B4. Build and upload

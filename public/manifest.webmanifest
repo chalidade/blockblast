@@ -1,7 +1,7 @@
 {
-  "name": "Neon Blocks: Combo Puzzle",
+  "name": "Neon Blocks: Block Puzzle Game",
   "short_name": "Neon Blocks",
-  "description": "8×8 block puzzle with combo streaks.",
+  "description": "Free block puzzle game: fit blocks, clear lines and chain combos.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
