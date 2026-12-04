@@ -156,6 +156,7 @@ body {
   .set-row { @apply w-full min-h-[52px] flex items-center gap-3 px-4 text-[15px] font-medium text-slate-100 transition-colors; }
   .set-row:active { @apply bg-white/5; }
   .set-group > .set-row + .set-row { @apply border-t border-slate-800; }
+  a.set-row { @apply no-underline; }
   .set-icon { @apply text-slate-400; }
   .switch { @apply relative h-[30px] w-[50px] shrink-0 rounded-full bg-slate-700 transition-colors; }
   .switch-knob { @apply absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-white shadow transition-transform; }
