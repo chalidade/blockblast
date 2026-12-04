@@ -152,6 +152,15 @@ body {
   .tile-btn:active { transform: scale(0.97); }
   .tile-btn-accent { @apply border-amber-400/40; }
   .tile-icon { @apply w-9 h-9 shrink-0 rounded-xl bg-slate-800/80 flex items-center justify-center; }
+  .set-group { @apply rounded-2xl bg-[#111a2e] overflow-hidden; }
+  .set-row { @apply w-full min-h-[52px] flex items-center gap-3 px-4 text-[15px] font-medium text-slate-100 transition-colors; }
+  .set-row:active { @apply bg-white/5; }
+  .set-group > .set-row + .set-row { @apply border-t border-slate-800; }
+  .set-icon { @apply text-slate-400; }
+  .switch { @apply relative h-[30px] w-[50px] shrink-0 rounded-full bg-slate-700 transition-colors; }
+  .switch-knob { @apply absolute left-[3px] top-[3px] h-6 w-6 rounded-full bg-white shadow transition-transform; }
+  [aria-checked='true'] > .switch { @apply bg-amber-400; }
+  [aria-checked='true'] > .switch .switch-knob { transform: translateX(20px); }
   .modal-close { @apply w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center; }
 
   .stat-label { @apply text-[10px] uppercase text-slate-400 font-bold; }

@@ -54,6 +54,8 @@ export interface ThemeView {
   active: boolean;
   adProgress: number;
   goldEligible: boolean;
+  /** Web build: themes unlock with a tap (no ad SDK). */
+  freeUnlock?: boolean;
 }
 
 export interface GameOverView {
@@ -251,26 +253,37 @@ export class OverlayManager {
     for (const id of THEME_ORDER) {
       const v = views.find((x) => x.id === id)!;
       const t = THEMES[id];
-      const swatches = t.palette
-        .slice(0, 6)
-        .map((c) => `<span class="w-4 h-4 rounded-[5px]" style="background:linear-gradient(135deg,${c.light},${c.base} 55%,${c.dark})"></span>`)
+      const cells = [0, 1, null, 2, null, 3, 4, 5, null]
+        .map((i) => {
+          if (i === null) return `<span class="aspect-square rounded-[4px]" style="background:${t.slotA}"></span>`;
+          const c = t.palette[i];
+          return `<span class="aspect-square rounded-[4px]" style="background:linear-gradient(160deg,${c.light},${c.base} 45%,${c.dark})"></span>`;
+        })
         .join('');
-      let cta: string;
-      if (v.active) cta = '<span class="text-emerald-300">✓ ACTIVE</span>';
-      else if (v.unlocked) cta = '<span class="text-cyan-300">APPLY</span>';
-      else if (id === 'gold') cta = v.goldEligible ? '<span class="text-amber-300">UNLOCK</span>' : `<span class="text-amber-300">🏆 ${GOLD_UNLOCK_SCORE.toLocaleString()} or VIP</span>`;
-      else cta = `<span id="tag-theme-${id}" class="text-amber-300">▶ AD ${v.adProgress}/${THEME_AD_COST}</span>`;
+      let status: string;
+      let statusCls = 'text-slate-400';
+      if (v.active) {
+        status = 'In use';
+        statusCls = 'text-amber-300';
+      } else if (v.unlocked) status = 'Tap to use';
+      else if (id === 'gold') status = v.goldEligible
+          ? 'Tap to unlock'
+          : v.freeUnlock
+            ? `Score ${GOLD_UNLOCK_SCORE.toLocaleString()} to unlock`
+            : `Score ${GOLD_UNLOCK_SCORE.toLocaleString()} or go ad-free`;
+      else if (v.freeUnlock) status = 'Tap to unlock';
+      else status = `Watch ${THEME_AD_COST} videos · ${v.adProgress}/${THEME_AD_COST}`;
 
+      const lock = v.unlocked
+        ? ''
+        : '<svg class="mt-px w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
       const btn = document.createElement('button');
-      btn.className = `btn-juice rounded-2xl border p-3 text-left flex flex-col gap-2 ${v.active ? 'border-emerald-400/70' : 'border-slate-700'}`;
-      btn.style.background = t.frameFill;
+      btn.className = `rounded-2xl border-2 p-2.5 text-left transition-transform active:scale-[0.97] ${v.active ? 'border-amber-400' : 'border-transparent'} bg-[#111a2e]`;
+      btn.setAttribute('aria-pressed', String(v.active));
       btn.innerHTML = `
-        <div class="flex gap-1 p-1.5 rounded-lg" style="background:${t.slotA}">${swatches}</div>
-        <div>
-          <div class="font-display text-sm font-bold text-white leading-tight">${v.unlocked ? '' : '🔒 '}${t.name}</div>
-          <div class="text-[10px] text-slate-400 leading-snug">${t.tagline}</div>
-        </div>
-        <div class="font-display text-[11px] font-bold">${cta}</div>`;
+        <span class="grid grid-cols-3 gap-[3px] rounded-xl p-2" style="background:${t.frameFill}">${cells}</span>
+        <span class="mt-2.5 flex items-start gap-1.5 px-0.5 text-sm font-semibold leading-tight text-white">${lock}<span>${t.name}</span></span>
+        <span id="tag-theme-${id}" class="mt-0.5 block px-0.5 text-xs leading-snug ${statusCls}">${status}</span>`;
       btn.addEventListener('click', () => onSelect(id, btn));
       list.appendChild(btn);
     }
@@ -278,31 +291,37 @@ export class OverlayManager {
 
   // ----------------------------------------------------------- streak
   renderStreak(day: number, claimed: boolean, reward: StreakReward, rewardText: string): void {
-    $('streak-title').textContent = `Day ${day} of 7 🔥`;
+    $('streak-title').textContent = `Day ${day} of 7`;
+    const coin = '<span class="h-3.5 w-3.5 rounded-full border-2 border-amber-300 bg-amber-500"></span>';
+    const gift =
+      '<svg class="h-4 w-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/></svg>';
+    const check =
+      '<svg class="h-4 w-4 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
     const days = $('streak-days');
     days.innerHTML = '';
     for (let d = 1; d <= 7; d++) {
       const r = STREAK_REWARDS[d];
-      const icon = r.kind === 'tokens' ? '🪙' : r.kind === 'theme' ? '🎨' : '⭐';
-      const label = r.kind === 'tokens' ? `+${r.amount}` : r.kind === 'theme' ? 'Theme' : '';
       const done = d < day || (d === day && claimed);
       const today = d === day;
+      const icon = done ? check : r.kind === 'tokens' ? coin : r.kind === 'theme' ? gift : '<span class="h-1.5 w-1.5 rounded-full bg-slate-600"></span>';
+      const label = r.kind === 'tokens' ? `+${r.amount}` : r.kind === 'theme' ? 'Theme' : '';
       const cell = document.createElement('div');
-      cell.className = `rounded-xl py-2 flex flex-col items-center border text-[10px] font-display font-bold ${
-        today ? 'border-cyan-300 bg-cyan-500/20 text-white' : done ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 bg-slate-900 text-slate-400'
+      cell.className = `flex flex-col items-center gap-1 rounded-xl py-2 ${
+        done ? 'bg-amber-400' : today ? 'bg-[#111a2e] ring-2 ring-amber-400' : 'bg-[#111a2e]'
       }`;
-      cell.innerHTML = `<span class="text-[9px] opacity-70">D${d}</span><span class="text-base leading-tight">${done && !today ? '✓' : icon}</span><span>${label}</span>`;
+      cell.innerHTML = `<span class="text-[10px] font-semibold ${done ? 'text-slate-900' : 'text-slate-400'}">D${d}</span>
+        <span class="flex h-4 items-center">${icon}</span>
+        <span class="h-3 text-[10px] font-semibold ${done ? 'text-slate-900' : 'text-slate-300'}">${label}</span>`;
       days.appendChild(cell);
     }
     $('streak-msg').textContent = rewardText;
-    const btn = $<HTMLButtonElement>('btn-streak-claim');
-    btn.textContent = claimed || reward.kind === 'none' ? "LET'S PLAY" : 'CLAIM REWARD';
+    $<HTMLButtonElement>('btn-streak-claim').textContent = claimed || reward.kind === 'none' ? 'Play' : 'Claim reward';
   }
 
   // --------------------------------------------------------- settings
   renderSettings(s: { muted: boolean; haptics: boolean; streak: number; consentVisible: boolean; restoreVisible: boolean; version: string }): void {
-    $('set-sound-val').textContent = s.muted ? 'OFF' : 'ON';
-    $('set-haptics-val').textContent = s.haptics ? 'ON' : 'OFF';
+    $('set-sound').setAttribute('aria-checked', String(!s.muted));
+    $('set-haptics').setAttribute('aria-checked', String(s.haptics));
     $('set-streak-val').textContent = `Day ${Math.max(1, s.streak)}`;
     $('set-consent').style.display = s.consentVisible ? 'flex' : 'none';
     $('set-restore').style.display = s.restoreVisible ? 'flex' : 'none';

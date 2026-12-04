@@ -444,6 +444,7 @@ function renderThemes(): void {
     active: s.activeTheme === id,
     adProgress: s.themeAdProgress[id] ?? 0,
     goldEligible: s.isVipNoAds || s.highScore >= GOLD_UNLOCK_SCORE,
+    freeUnlock: IS_WEB_PUBLIC,
   }));
   ui.renderThemes(views, (id, btn) => void selectTheme(id, btn));
 }
@@ -509,10 +510,10 @@ function checkDailyStreak(): void {
 function streakText(day: number, claimed: boolean): string {
   const r = STREAK_REWARDS[day];
   if (claimed) return 'Reward claimed! Come back tomorrow to keep your streak alive.';
-  if (r.kind === 'tokens') return `Today's reward: ${r.amount} free power-up token${r.amount > 1 ? 's' : ''} 🪙`;
+  if (r.kind === 'tokens') return `Today's reward: ${r.amount} free token${r.amount > 1 ? 's' : ''}`;
   if (r.kind === 'theme') {
     const t = day7Theme(PlayerStore.state.unlockedThemes);
-    return t ? `Day 7 jackpot: the ${THEMES[t].name} theme for FREE! 🎨` : 'Day 7 jackpot: 5 power-up tokens! 🪙';
+    return t ? `Day 7 bonus: the ${THEMES[t].name} theme, free` : 'Day 7 bonus: 5 free tokens';
   }
   const next = STREAK_REWARDS[day + 1];
   return next && next.kind !== 'none' ? 'Keep going — tomorrow has a reward waiting!' : 'Nice streak! Keep playing daily.';
@@ -558,7 +559,7 @@ function renderHUD(): void {
   const s = PlayerStore.state;
   $('hud-best').textContent = Math.max(s.highScore, engine?.score ?? 0).toLocaleString();
   $('hud-tokens').textContent = String(s.powerupTokens);
-  $('set-shop-val').textContent = s.isVipNoAds ? 'VIP ✓' : '›';
+  $('set-shop-val').textContent = s.isVipNoAds ? 'Ad-free' : 'Remove ads';
   $('go-shop-sub').textContent = s.isVipNoAds ? 'Tokens & packs' : 'Remove ads';
   renderBoosters();
 }
