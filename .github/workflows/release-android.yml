@@ -57,7 +57,7 @@ jobs:
           if [ -z "$KEYSTORE_B64" ]; then
             echo "::error::Missing secret ANDROID_KEYSTORE_BASE64. See docs/RELEASE.md, step A2."; exit 1
           fi
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf "%s" "$KEYSTORE_B64" | tr -d " \r\n\t\"'" | sed "s/^data:[^,]*,//" | base64 -d > "$RUNNER_TEMP/upload.jks" || { echo "::error::ANDROID_KEYSTORE_BASE64 is not valid base64. Create it with: base64 -w0 neonblocks.jks"; exit 1; }
           cd android
           ./gradlew --no-daemon bundleRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/upload.jks" \
