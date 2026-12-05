@@ -248,7 +248,7 @@ export class OverlayManager {
 
   /** The web shop: one Supporter Pack (Card/PayPal via Gumroad, QRIS via BorderPay) and a key box. */
   renderWebShop(
-    v: { owned: boolean; code: string; priceUsd: string; priceIdr: string; hasCard: boolean; tokens: number },
+    v: { owned: boolean; code: string; priceUsd: string; priceIdr: string; hasCard: boolean; hasQris: boolean; perks: string[]; tokens: number },
     h: { onCard: () => void; onQris: (btn: HTMLButtonElement) => void; onRedeem: (key: string, btn: HTMLButtonElement, err: HTMLElement) => void },
   ): void {
     $('shop-tokens').textContent = `${v.tokens} token${v.tokens === 1 ? '' : 's'}`;
@@ -256,7 +256,7 @@ export class OverlayManager {
     list.innerHTML = '';
     const card = document.createElement('div');
     card.className = v.owned ? 'rounded-2xl bg-[#111a2e] p-4' : 'rounded-2xl bg-[#111a2e] border border-amber-400/30 p-4';
-    const perks = ['No ads on the web', 'Boosters and revive without videos', 'Obsidian Gold theme + 10 tokens'];
+    const perks = v.perks;
     card.innerHTML = `
       <div class="flex items-center gap-3">
         <div class="shop-icon bg-amber-400/15 text-amber-400">${svgIcon('crown', 'w-6 h-6')}</div>
@@ -293,24 +293,29 @@ export class OverlayManager {
       b.addEventListener('click', () => h.onCard());
       btns.appendChild(b);
     }
-    const q = document.createElement('button');
-    q.className = v.hasCard ? 'secondary-btn' : 'primary-btn';
-    q.textContent = `QRIS / e-wallet · ${v.priceIdr}`;
-    q.addEventListener('click', () => h.onQris(q));
-    btns.appendChild(q);
+    if (v.hasQris) {
+      const q = document.createElement('button');
+      q.className = v.hasCard ? 'secondary-btn' : 'primary-btn';
+      q.textContent = `QRIS / e-wallet · ${v.priceIdr}`;
+      q.addEventListener('click', () => h.onQris(q));
+      btns.appendChild(q);
+    }
     card.appendChild(btns);
     const fine = document.createElement('p');
     fine.className = 'mt-3 text-xs leading-snug text-slate-500';
-    fine.textContent = v.hasCard
-      ? 'Card or PayPal sends your license key by email. QRIS, bank transfer and e-wallets (Indonesia) unlock right after paying.'
-      : 'QRIS, bank transfer and e-wallets. Unlocks right after paying.';
+    fine.textContent =
+      v.hasCard && v.hasQris
+        ? 'Card or PayPal sends your license key by email. QRIS, bank transfer and e-wallets (Indonesia) unlock right after paying.'
+        : v.hasCard
+          ? 'Your license key arrives by email after paying.'
+          : 'QRIS, bank transfer and e-wallets. Unlocks right after paying.';
     card.appendChild(fine);
     list.appendChild(card);
 
     const redeem = document.createElement('div');
     redeem.className = 'rounded-2xl bg-[#111a2e] p-4';
     redeem.innerHTML = `<label for="license-key" class="text-[15px] font-semibold text-white">Have a license key?</label>
-      <div class="mt-2.5 flex gap-2"><input id="license-key" class="key-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste key or NB- code" maxlength="80"/></div>
+      <div class="mt-2.5 flex gap-2"><input id="license-key" class="key-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Paste key or CV- code" maxlength="80"/></div>
       <p class="mt-2 hidden text-[13px] text-rose-300" role="alert"></p>`;
     const input = redeem.querySelector('input')!;
     const err = redeem.querySelector('p')!;

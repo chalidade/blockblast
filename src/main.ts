@@ -13,7 +13,7 @@ import { sfx } from './game/AudioSynth';
 import { GOLD_UNLOCK_SCORE, THEMES, THEME_AD_COST, type ThemeId } from './game/Themes';
 import { AdService, AdServiceImpl } from './services/AdService';
 import { WebAdService } from './services/WebAdService';
-import { WebLicense, WEB_SHOP, licenseErrorText } from './services/WebLicense';
+import { WebLicense, type Pay } from './services/WebLicense';
 import { Analytics } from './services/AnalyticsService';
 import { HapticService } from './services/HapticService';
 import { NotificationService } from './services/NotificationService';
@@ -67,7 +67,7 @@ async function boot(): Promise<void> {
   bindUI();
   if (IS_WEB_PUBLIC) {
     $('btn-shop-restore').style.display = 'none';
-    if (!WebLicense.enabled) $('shop-web-note').classList.remove('hidden');
+    $('shop-web-note').classList.remove('hidden');
   }
   PlayerStore.subscribe(() => renderHUD());
   renderHUD();
@@ -420,9 +420,13 @@ async function restorePurchases(): Promise<void> {
 }
 
 // ------------------------------------------------- web Supporter Pack
-function activateWebLicense(token: string, code: string, source: 'launch' | 'purchase'): void {
+let pay: Pay | null = null;
+
+/** The SDK says this browser owns the Supporter Pack (restored, bought, redeemed or back from QRIS). */
+function applySupporter(source: 'launch' | 'purchase'): void {
+  if (!pay?.supporter) return;
   const first = !PlayerStore.state.isVipNoAds;
-  PlayerStore.update({ webLicenseToken: token, webLicenseCode: code });
+  PlayerStore.update({ webLicenseCode: pay.code });
   applyOwnership({ removeAds: true, starterPack: false }, source === 'launch' ? 'launch' : 'update');
   if (first && source === 'purchase') {
     PlayerStore.addTokens(10);
@@ -434,41 +438,29 @@ function activateWebLicense(token: string, code: string, source: 'launch' | 'pur
 }
 
 async function initWebLicense(): Promise<void> {
-  const s = PlayerStore.state;
-  if (s.webLicenseToken) {
-    if (await WebLicense.verify(s.webLicenseToken)) activateWebLicense(s.webLicenseToken, s.webLicenseCode, 'launch');
-    else PlayerStore.update({ webLicenseToken: '', webLicenseCode: '', isVipNoAds: false });
-  } else if (s.isVipNoAds) {
-    PlayerStore.update({ isVipNoAds: false });
-  }
-  const ref = WebLicense.pendingReference();
-  if (!ref) return;
-  if (PlayerStore.state.isVipNoAds && PlayerStore.state.webLicenseCode) {
-    WebLicense.forgetReference();
-    return;
-  }
-  ui.toast('Checking your payment…');
-  const r = await WebLicense.waitForPayment(ref);
-  if (r.status === 'paid') {
-    WebLicense.forgetReference();
-    activateWebLicense(r.token, r.code, 'purchase');
-    openShop();
-  } else if (r.status === 'closed') {
-    WebLicense.forgetReference();
-    ui.toast('Payment was not completed.');
-  } else {
-    ui.toast('Payment not confirmed yet. It unlocks automatically once it arrives.');
-  }
+  pay = await WebLicense.load(() => ui.toast('Checking your payment…'));
+  // Server unreachable: keep whatever this device had, the shop says purchases are unavailable.
+  if (!pay) return;
+  if (pay.supporter) applySupporter('launch');
+  else if (PlayerStore.state.isVipNoAds) PlayerStore.update({ isVipNoAds: false, webLicenseCode: '' });
+  pay.onChange((p, reason) => {
+    if (reason === 'purchase') {
+      applySupporter('purchase');
+      if (!ui.isOpen('modal-shop')) openShop();
+    } else if (reason === 'payment_closed') ui.toast('Payment was not completed.');
+    else if (reason === 'payment_pending') ui.toast('Payment not confirmed yet. It unlocks automatically once it arrives.');
+    void p;
+  });
+  if (ui.isOpen('modal-shop')) renderShop();
 }
 
 async function startQris(btn: HTMLButtonElement): Promise<void> {
-  if (busy) return;
+  if (busy || !pay) return;
   busy = true;
   ui.setLoading(btn, true);
   Analytics.log('iap_attempt', { product: 'web_supporter', method: 'borderpay' });
   try {
-    const ok = await WebLicense.startQris();
-    if (!ok) ui.toast('Payment is not available right now. Try again later.');
+    if (!(await pay.buyQris())) ui.toast('Payment is not available right now. Try again later.');
   } finally {
     busy = false;
     ui.setLoading(btn, false);
@@ -476,15 +468,14 @@ async function startQris(btn: HTMLButtonElement): Promise<void> {
 }
 
 async function redeemLicense(key: string, btn: HTMLButtonElement, err: HTMLElement): Promise<void> {
-  if (busy) return;
+  if (busy || !pay) return;
   busy = true;
   ui.setLoading(btn, true);
   err.classList.add('hidden');
   try {
-    const r = await WebLicense.redeem(key);
-    if (r.ok) activateWebLicense(r.token, r.code ?? '', 'purchase');
-    else {
-      err.textContent = licenseErrorText(r.error);
+    const r = await pay.redeem(key);
+    if (!r.ok) {
+      err.textContent = r.message;
       err.classList.remove('hidden');
       HapticService.error();
     }
@@ -507,13 +498,16 @@ function shopPrice(id: ProductId): string {
 
 function renderShop(): void {
   const s = PlayerStore.state;
-  if (WebLicense.enabled) {
+  const webShop = WebLicense.enabled && !!pay?.config && (pay.canBuy || pay.supporter);
+  if (IS_WEB_PUBLIC) $('shop-web-note').classList.toggle('hidden', webShop);
+  if (webShop && pay?.config) {
+    const c = pay.config;
     ui.renderWebShop(
-      { owned: s.isVipNoAds, code: s.webLicenseCode, priceUsd: WEB_SHOP.priceUsd, priceIdr: WEB_SHOP.priceIdr, hasCard: WebLicense.hasCard, tokens: s.powerupTokens },
+      { owned: s.isVipNoAds, code: s.webLicenseCode, priceUsd: c.priceUsd, priceIdr: c.priceIdr, hasCard: c.card, hasQris: c.qris, perks: c.perks, tokens: s.powerupTokens },
       {
         onCard: () => {
           Analytics.log('iap_attempt', { product: 'web_supporter', method: 'gumroad' });
-          WebLicense.openCardCheckout();
+          pay?.buyCard();
           ui.toast('After paying, paste the license key from your email here.');
         },
         onQris: (btn) => void startQris(btn),

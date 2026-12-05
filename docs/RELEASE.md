@@ -125,11 +125,11 @@ store apps (Apple and Google require their own billing there).
   pastes it into the Shop.
 - QRIS / VA / e-wallet (Indonesia) → BorderPay. The Shop unlocks after paying and shows
   an `NB-XXXX-XXXX-XXXX` code for other devices.
-- Both are checked by the `covatom-pay` Cloudflare Worker in [`worker/`](../worker/README.md).
-  It answers with a signed token that the game verifies offline.
+- Both run through Covatom Pay, the shared server for all games:
+  [covatom-play/pay](https://github.com/chalidade/covatom-play/tree/main/pay). Prices and the
+  Gumroad product are in covatom-play's `games.json` (`pay` block of `neon-blocks`).
 
-Setup steps are in [worker/README.md](../worker/README.md). The last step puts
-`VITE_PAY_API`, `VITE_LICENSE_PUBKEY` and `VITE_GUMROAD_URL` into `.env.web`; until
-then the web Shop keeps saying "available in the app".
+The game only needs `VITE_PAY_API` in `.env.web`. If the server can't be reached the web
+Shop says purchases are available in the app.
 
 Optional: a Trakteer button (donations only) can go on the portal home page.

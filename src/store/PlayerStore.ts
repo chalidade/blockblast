@@ -24,9 +24,7 @@ export interface PlayerSave {
   hapticsEnabled: boolean;
   notificationsAsked: boolean;
   firstOpenDate: string;
-  /** Web only: signed Supporter Pack token from the covatom-pay Worker. */
-  webLicenseToken: string;
-  /** Web only: the NB- code (BorderPay) to activate other devices; '' for Gumroad keys. */
+  /** Web only: the CV- code (BorderPay) to activate other devices; '' for Gumroad keys. The SDK keeps the token. */
   webLicenseCode: string;
 }
 
@@ -46,7 +44,6 @@ export const DEFAULT_SAVE: PlayerSave = {
   hapticsEnabled: true,
   notificationsAsked: false,
   firstOpenDate: '',
-  webLicenseToken: '',
   webLicenseCode: '',
 };
 
